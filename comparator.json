@@ -1,0 +1,36 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv260915873.pendant_deficiency_characterizations",
+    "Arxiv260915873.deficiency_hierarchy_and_zero_iff",
+    "Arxiv260915873.disjointUnion_deficiency_triple",
+    "Arxiv260915873.vizing_localDef_upper_bounds",
+    "Arxiv260915873.konig_bipartite_localDef_upper_bounds",
+    "Arxiv260915873.weakLocalDef_completeMultipartite_le_one",
+    "Arxiv260915873.problem_6_6_no_completeMultipartite_weakLocalDef_two",
+    "Arxiv260915873.completeMultipartite_weakLocalDef_dichotomy",
+    "Arxiv260915873.completeMultipartite_localDef_le_one_families",
+    "Arxiv260915873.pinsker_bipartite_expander_apex",
+    "Arxiv260915873.problem_6_1_max_deficiency_by_maxDegree",
+    "Arxiv260915873.problem_6_1_max_deficiency_by_order",
+    "Arxiv260915873.projectivePlane_apex_localDef_lower_bound",
+    "Arxiv260915873.projectivePlane_apex_primePower",
+    "Arxiv260915873.generalizedHertz_weakLocalDef_lower_bound",
+    "Arxiv260915873.tree_leafCount_extremal_barrier",
+    "Arxiv260915873.balancedTernaryTree_sharp_barrier",
+    "Arxiv260915873.malafiejski_exact_deficiency_triple",
+    "Arxiv260915873.hertz_exact_deficiency_and_localDef",
+    "Arxiv260915873.hertz_twoFan_exact_weakLocalDef",
+    "Arxiv260915873.problem_6_2_strict_triple_realizations",
+    "Arxiv260915873.problem_6_3_subdividedBicliqueApex",
+    "Arxiv260915873.problem_6_3_tutteCoxeterPartialApex",
+    "Arxiv260915873.problem_6_4_linear_extremal_bounds"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

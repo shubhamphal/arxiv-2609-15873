@@ -1,0 +1,230 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Local Measures of Interval Edge-Uncolorability: Multipartite Dichotomy and Linear Extremal Growth (arXiv:2609.15873)"
+  description: >-
+    Self-contained Lean 4 disproof of the weak-local-deficiency case of
+    Problem 6.6, complete resolution of Problem 6.1, and exact formulas and
+    extremal constructions for Problems 6.2, 6.3, and 6.4 of Carl Johan
+    Casselgren and Petros A. Petrosyan, Local measures of interval
+    edge-uncolorability (arXiv:2609.15873), accompanied by
+    paper/arxiv_2609_15873.tex. Proves that every finite complete multipartite
+    graph has weak local deficiency at most 1 (hence never 2, with an exact
+    {0, 1} interval-colorability dichotomy and localDef <= 1 on balanced,
+    split-complete, and K_{a,b,1} families), establishes linear Theta(Delta)
+    and Theta(|V|) growth for maximum weak local and local deficiency via
+    Pinsker bipartite expander-apex graphs alongside projective-plane apex
+    graphs with localDef >= ceil((q^2 - 2q - 2) / 3) and the sharp tree-apex
+    barrier |F(T)|^6 <= 3^(M(T) + 4), evaluates exact deficiency triples on
+    Malafiejski rosettes and Hertz graphs, constructs connected graphs with
+    weakLocalDef >= 2 at (Delta, |V|) = (30, 42) (bipartite) and (28, 31), and
+    proves matching Theta(k) extremal bounds.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C15", "05C35"]
+
+sources:
+  - title: "Complete Multipartite Dichotomy, Linear Extremal Growth, and Exact Triples for Local Measures of Interval Edge-Uncolorability"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/arxiv_2609_15873.tex"
+    relationship: "other"
+    note: "Original disproof of Problem 6.6 for weak local deficiency, resolution of Problem 6.1, and exact formulas and explicit constructions for Problems 6.2, 6.3, and 6.4 of Casselgren and Petrosyan (arXiv:2609.15873); formalized in Arxiv260915873.lean with exposition in paper/arxiv_2609_15873.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Local measures of interval edge-uncolorability"
+    authors:
+      - "Carl Johan Casselgren"
+      - "Petros A. Petrosyan"
+    type: "preprint"
+    location: "https://arxiv.org/abs/2609.15873"
+    relationship: "background"
+    note: "Source preprint (arXiv:2609.15873, September 2026) introducing local deficiency and weak local deficiency of graphs and posing Problems 6.1, 6.2, 6.3, 6.4, and 6.6 (Conjecture 6.5 and the local-deficiency-2 case of Problem 6.6 remain open)."
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained proof over five Mathlib imports (two public
+    imports Mathlib.Algebra.Field.Defs and
+    Mathlib.Combinatorics.SimpleGraph.Acyclic, plus
+    Mathlib.Data.Fin.Tuple.Sort, Mathlib.Data.Int.Interval, and
+    Mathlib.FieldTheory.Finite.GaloisField) of all 24 exported theorems,
+    including Vizing and Konig upper bounds, the complete multipartite weak
+    local deficiency disproof and dichotomy (Problem 6.6), linear extremal
+    growth and projective-plane and tree-apex bounds (Problem 6.1), exact
+    Malafiejski and Hertz triples and strict triple realizations (Problem 6.2),
+    subdivided-biclique and Tutte-Coxeter partial apex witnesses (Problem 6.3),
+    and matching Theta(k) order and degree bounds (Problem 6.4). Conjecture 6.5
+    and the general local-deficiency-2 case of Problem 6.6 are not claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent kernel and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problems sourced from Section 6 of Casselgren and Petrosyan (arXiv:2609.15873); formalized from first principles without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the proofs and Lean 4 formalization in Arxiv260915873.lean and prepared paper/arxiv_2609_15873.tex."
+
+fidelity:
+  divergences: >-
+    None. Arxiv260915873.deficiency, localDef, and weakLocalDef formalize the
+    exact definitions of Casselgren and Petrosyan (with equivalence between
+    pendant addition and locally missing colors proved in
+    pendant_deficiency_characterizations); IsCompleteMultipartite formalizes
+    finite complete r-partite graphs with r >= 1 nonempty parts;
+    problem_6_6_no_completeMultipartite_weakLocalDef_two disproves the
+    weak-local-deficiency case of Problem 6.6 directly on SimpleGraph (Fin n);
+    and problem_6_1_max_deficiency_by_maxDegree and
+    problem_6_1_max_deficiency_by_order formalize the exact extremal functions
+    of Problem 6.1.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel, strict Mathlib standard linter set, leanchecker replay, and official comparator across all 24 exported theorems (zero sorry, zero decide tactic or native_decide, zero heartbeat overrides, standard axioms propext, Classical.choice, and Quot.sound only), together with independent computational verification of all constructions and formulas and declaration-level alignment against paper/arxiv_2609_15873.tex."
+
+alignment:
+  statements:
+    - source: "Section 2 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.pendant_deficiency_characterizations"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Equivalence between the pendant-addition and missing-incident-color definitions of deficiency and localDef, including uniform k-pendant addition."
+    - source: "Section 2 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.deficiency_hierarchy_and_zero_iff"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Inequalities weakLocalDef G <= localDef G <= deficiency G and characterization of vanishing of each parameter by interval edge-colorability."
+    - source: "Section 2 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.disjointUnion_deficiency_triple"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Additivity of deficiency and max-additivity of localDef and weakLocalDef under disjoint union of finite graphs."
+    - source: "Section 2 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.vizing_localDef_upper_bounds"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Self-contained Vizing-type upper bounds weakLocalDef G <= localDef G <= maxDegree G - 1 and localDef G <= card V - 2 for all finite graphs."
+    - source: "Section 2 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.konig_bipartite_localDef_upper_bounds"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Self-contained Konig-type upper bounds weakLocalDef G <= localDef G <= maxDegree G - 2 and localDef G <= card V - 3 for all finite bipartite graphs, with interval colorability when maxDegree G <= 2."
+    - source: "Section 3, Problem 6.6 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.weakLocalDef_completeMultipartite_le_one"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Every finite complete multipartite graph satisfies weakLocalDef G <= 1."
+    - source: "Section 3, Problem 6.6 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.problem_6_6_no_completeMultipartite_weakLocalDef_two"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Disproof of Problem 6.6 for weak local deficiency: no finite complete multipartite graph has weak local deficiency 2."
+    - source: "Section 3, Problem 6.6 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.completeMultipartite_weakLocalDef_dichotomy"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Exact {0, 1} dichotomy for weakLocalDef of finite complete multipartite graphs, with weakLocalDef G = 1 whenever G is odd-order overfull."
+    - source: "Section 3, Problem 6.6 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.completeMultipartite_localDef_le_one_families"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Upper bound localDef <= 1 for balanced complete multipartite graphs K_{a,...,a} (and 0 for r = 1 or even r), split-complete graphs K_{m,1,...,1}, and three-part graphs K_{a,b,1} (with deficiency <= 1)."
+    - source: "Section 4, Problem 6.1 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.pinsker_bipartite_expander_apex"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "For every n >= 132, existence of a connected bipartite graph on 2n + 1 vertices of maximum degree n with weakLocalDef >= n / 132."
+    - source: "Section 4, Problem 6.1 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.problem_6_1_max_deficiency_by_maxDegree"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Linear growth Theta(Delta) for the extremal functions maxBipWeakLocalDefByDeg, maxWeakLocalDefByDeg, maxBipLocalDefByDeg, and maxLocalDefByDeg for all Delta >= 132."
+    - source: "Section 4, Problem 6.1 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.problem_6_1_max_deficiency_by_order"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Linear growth Theta(N) for the extremal functions maxBipWeakLocalDefByOrder, maxWeakLocalDefByOrder, maxBipLocalDefByOrder, and maxLocalDefByOrder for all N >= 265."
+    - source: "Section 4, Problem 6.1 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.projectivePlane_apex_localDef_lower_bound"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "For every finite field F of order q, the projective-plane incidence apex graph is connected and bipartite of order 2(q^2 + q + 1) + 1 and maximum degree q^2 + q + 1 with q^2 + q <= 3 * localDef + 3q + 2."
+    - source: "Section 4, Problem 6.1 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.projectivePlane_apex_primePower"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Prime-power specialization of the projective-plane incidence apex graph on Fin (2(q^2 + q + 1) + 1) for every q = p^m with p prime and m >= 1."
+    - source: "Section 4, Problem 6.1 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.generalizedHertz_weakLocalDef_lower_bound"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Lower bounds on weakLocalDef and deficiency of the generalized Hertz tree-apex graph in terms of leafCount T and maxPathIncidentEdges T."
+    - source: "Section 4, Problem 6.1 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.tree_leafCount_extremal_barrier"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Universal extremal tree inequality leafCount T ^ 6 <= 3 ^ (maxPathIncidentEdges T + 4) for every finite tree T on at least 2 vertices."
+    - source: "Section 4, Problem 6.1 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.balancedTernaryTree_sharp_barrier"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Near-tightness of the tree barrier on balanced ternary trees of height h >= 1: leafCount = 3^h, maxPathIncidentEdges = 6h - 3, leafCount^6 = 3^(maxPathIncidentEdges + 3), and Theta(Delta / log Delta) weak local deficiency."
+    - source: "Section 5, Problem 6.2 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.malafiejski_exact_deficiency_triple"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Exact evaluation deficiency = r - 4, localDef = (r - 2) / 3, and weakLocalDef = 1 for the Malafiejski rosette graph for all r >= 5."
+    - source: "Section 5, Problem 6.2 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.hertz_exact_deficiency_and_localDef"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Exact evaluation deficiency = D and localDef = (D + 4) / 5 with D = pq - p - 2q - 2 for the connected bipartite Hertz graph H_{p,q} whenever p, q >= 4 and D > 0."
+    - source: "Section 5, Problem 6.2 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.hertz_twoFan_exact_weakLocalDef"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Exact evaluation weakLocalDef (hertzGraph (2(m + 1)) q) = m for all m >= 1 and q >= (2m^2 + 3m + 1) / 2 + 1."
+    - source: "Section 5, Problem 6.2 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.problem_6_2_strict_triple_realizations"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Infinite connected bipartite and general realizations of prescribed strict deficiency triples (deficiency, localDef, weakLocalDef) = (k, l, m) with k > l > m >= 1."
+    - source: "Section 6, Problem 6.3 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.problem_6_3_subdividedBicliqueApex"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Subdivided-biclique apex family: connected bipartite lower bound on weakLocalDef, explicit 42-vertex degree-30 bipartite witness with weakLocalDef >= 2, and O(k^2) degree family with weakLocalDef >= k + 1."
+    - source: "Section 6, Problem 6.3 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.problem_6_3_tutteCoxeterPartialApex"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "The 31-vertex, maximum-degree-28 Tutte-Coxeter partial apex graph is connected and satisfies weakLocalDef >= 2."
+    - source: "Section 6, Problem 6.4 (paper/arxiv_2609_15873.tex)"
+      lean: "Arxiv260915873.problem_6_4_linear_extremal_bounds"
+      module: "Arxiv260915873"
+      status: "proved"
+      note: "Matching Theta(k) lower and upper bounds on the minimum order and minimum maximum degree of connected (and connected bipartite) graphs with weakLocalDef >= k and localDef = k."

@@ -1,0 +1,1024 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\raggedbottom
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lu}{\textunderscore\allowbreak}
+\newcommand{\leandecl}[2]{\textup{\texttt{#1}} \textup{(line~#2)}}
+\newcommand{\defg}{\mathrm{def}}
+\newcommand{\defloc}{\mathrm{def}_{\mathrm{loc}}}
+\newcommand{\defwloc}{\mathrm{def}_{\mathrm{wloc}}}
+\newcommand{\fwloc}{f_{\mathrm{wloc}}}
+\newcommand{\floc}{f_{\mathrm{loc}}}
+\newcommand{\fwlocb}{f_{\mathrm{wloc}}^{\mathrm{bip}}}
+\newcommand{\flocb}{f_{\mathrm{loc}}^{\mathrm{bip}}}
+\newcommand{\gwloc}{g_{\mathrm{wloc}}}
+\newcommand{\gloc}{g_{\mathrm{loc}}}
+\newcommand{\gwlocb}{g_{\mathrm{wloc}}^{\mathrm{bip}}}
+\newcommand{\glocb}{g_{\mathrm{loc}}^{\mathrm{bip}}}
+
+\title[Local Measures of Interval Edge-Uncolorability]{Complete Multipartite Dichotomy, Linear Extremal Growth, and Exact Triples for Local Measures of Interval Edge-Uncolorability}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 05C15; Secondary 05C35}
+\keywords{Interval edge coloring, deficiency, local deficiency, weak local
+deficiency, complete multipartite graph, bipartite expander, Hertz graph,
+generalized quadrangle}
+
+\begin{document}
+
+\begin{abstract}
+An interval edge coloring of a finite simple graph $G$ is a proper assignment
+of integer colors to the edges of $G$ such that the set of colors incident with
+each vertex is a contiguous set of integers. To quantify local failure of
+interval colorability, Carl Johan Casselgren and Petros A. Petrosyan introduced
+the local deficiency $\defloc(G)$, defined as the least $k$ such that attaching
+at most $k$ pendant edges at each vertex yields an interval edge colorable
+graph, and the weak local deficiency $\defwloc(G)$, defined as the minimum over
+all proper integer edge colorings of the largest contiguous run of missing
+colors inside any vertex color span, alongside the global deficiency
+$\defg(G)$. We resolve Problem~6.6 (for weak local deficiency) and Problem~6.1
+of their paper and establish exact formulas and extremal constructions for
+Problems~6.2, 6.3, and~6.4. First, we disprove the existence of a complete
+multipartite graph with weak local deficiency~$2$ by constructing a
+three-regime proper edge coloring showing that $\defwloc(G) \le 1$ for every
+finite complete multipartite graph $G$; this yields an exact $\{0, 1\}$
+dichotomy, while the parenthetical problem of whether $\defloc(G) = 2$ occurs
+for complete multipartite graphs remains open (we prove $\defloc(G) \le 1$ for
+all balanced $K_{a, \ldots, a}$, all split-complete $K_{m, 1, \ldots, 1}$, and
+all $K_{a, b, 1}$). Second, we prove that the maximum of $\defwloc(G)$ and of
+$\defloc(G)$ over simple graphs, and over connected simple bipartite graphs,
+grows as $\Theta(\Delta(G))$ and $\Theta(|V(G)|)$, establishing
+$\defwloc(G) \ge \lfloor \Delta / 132 \rfloor$ for $\Delta \ge 132$ via
+four-permutation bipartite expander-apex graphs,
+$\defloc(\Pi_{\mathbb{F}}) \ge \lceil (q^2 - 2q - 2) / 3 \rceil$ on
+projective-plane bipartite apex graphs, and the universal tree inequality
+$|F(T)|^6 \le 3^{M(T) + 4}$ matched up to one unit in the exponent by balanced
+ternary trees. Third, we determine exact triples for Malafiejski rosettes and
+Hertz graphs yielding infinite families with
+$\defg(G) > \defloc(G) > \defwloc(G) \ge 1$, construct connected graphs with
+$\defwloc(G) \ge 2$ at $(\Delta, |V|) = (30, 42)$ (bipartite) and $(28, 31)$,
+and obtain matching $\Theta(k)$ bounds for Problem~6.4. All results are
+formally verified in Lean with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Definitions and problem statement}\label{subsec:defs}
+
+Throughout this paper, all graphs are finite, undirected, and simple. Given
+$G = (V, E)$, write $\Delta(G) = \max_{v \in V} d_G(v)$ (with $\Delta(G) = 0$
+when $V = \emptyset$) for its maximum degree. A map $f : E \to \mathbb{Z}$ is a
+\emph{proper integer edge coloring} of $G$ if $f(e_1) \ne f(e_2)$ whenever
+$e_1, e_2 \in E$ are distinct edges sharing an endpoint. For each $v \in V$,
+write $f(v) = \{f(vu) : u \in V,\; vu \in E\} \subset \mathbb{Z}$ for the
+incident color set at $v$. A subset $A \subseteq \mathbb{Z}$ is an
+\emph{integer interval} if $a, b \in A$ and $a \le x \le b$ imply $x \in A$.
+Following Asratian and Kamalian~\cite{AK94}, $G$ is \emph{interval edge
+colorable} if it admits a proper integer edge coloring $f$ such that $f(v)$ is
+an integer interval for every $v \in V$.
+
+Many graphs fail to be interval edge colorable, including all odd-order regular
+graphs of positive degree and bipartite families constructed by Giaro, Kubale,
+and Malafiejski~\cite{GKM99,GKM01}, Bouchard, Hertz, and
+Desaulniers~\cite{BHD09}, Petrosyan and Khachatrian~\cite{PK14}, as well as
+Borowiecka-Olszewska and Drgas-Burchardt~\cite{BODB16}. Giaro, Kubale, and
+Malafiejski~\cite{GKM99} defined the \emph{deficiency} $\defg(G)$ as the least
+total number of pendant edges whose attachment to vertices of $G$ produces an
+interval edge colorable graph; in terms of the missing-color count
+\begin{equation}\label{eq:set-locdef}
+\defloc(A) = \begin{cases}
+  (\max A - \min A + 1) - |A|, & \text{if } A \ne \emptyset,\\
+  0, & \text{if } A = \emptyset,
+\end{cases}
+\end{equation}
+one has $\defg(G) = \min_f \sum_{v \in V} \defloc(f(v))$ over all proper
+integer edge colorings $f$ of $G$.
+
+Building on near-interval edge colorings~\cite{CMPP25}, Carl Johan Casselgren
+and Petros A. Petrosyan~\cite{CP26} introduced two local measures of interval
+edge-uncolorability. For $p : V \to \mathbb{Z}_{\ge 0}$, let $G^{+p}$ denote
+the simple graph obtained from $G$ by attaching $p(v)$ new degree-$1$ vertices
+adjacent solely to $v$ for each $v \in V$:
+\begin{itemize}[leftmargin=2em]
+\item The \emph{local deficiency} $\defloc(G)$ is the least integer $k \ge 0$
+such that $G^{+p}$ is interval edge colorable for some
+$p : V \to \mathbb{Z}_{\ge 0}$ with $p(v) \le k$ for all $v \in V$. Graphs with
+$\defloc(G) \le 1$ are called \emph{locally near-interval colorable}.
+\item A set $A \subseteq \mathbb{Z}$ has \emph{weak local deficiency at most
+$k$} if whenever $a, b \in A$ and $x \in \mathbb{Z}$ satisfy $a \le x$ and
+$x + k < b$, there exists $c \in A$ with $x \le c \le x + k$; for finite
+nonempty $A = \{c_1 < c_2 < \dots < c_d\}$, this means
+$c_{i + 1} - c_i - 1 \le k$ for every $1 \le i < d$. The \emph{weak local
+deficiency} $\defwloc(G)$ is the least integer $k \ge 0$ such that $G$ admits a
+proper integer edge coloring in which every $f(v)$ has weak local deficiency at
+most $k$. Graphs with $\defwloc(G) \le 1$ are called \emph{weakly near-interval
+colorable}.
+\end{itemize}
+
+Section~6 of~\cite{CP26} poses Problems~6.1, 6.2, 6.3, 6.4, Conjecture~6.5, and
+Problem~6.6:
+\begin{itemize}[leftmargin=2em]
+\item \emph{Problem~6.1:} determine the order of growth of the maximum local
+and weak local deficiency of graphs of maximum degree $\Delta$ (and of order
+$|V|$), relative to Vizing's $\Delta - 1$ and Konig's bipartite $\Delta - 2$
+upper bounds and the Hertz lower bounds $\defloc = \Omega(\Delta / 5)$,
+$\Omega(|V| / 5)$ (Corollary~5.5 of~\cite{CP26}) and
+$\defwloc = \Omega(\sqrt{\Delta})$, $\Omega(\sqrt{|V|})$ (Corollary~5.7, from
+the tree-apex bound of Theorem~5.6 of~\cite{CP26}).
+\item \emph{Problem~6.2:} construct graphs $G_{k, l, m}$ realizing prescribed
+strict triples $(\defg, \defloc, \defwloc) = (k, l, m)$ for positive integers
+$k > l > m$.
+\item \emph{Problem~6.3:} find graphs without a weak near-interval coloring
+(that is, with $\defwloc(G) \ge 2$; Section~6 of~\cite{CP26} prints ``at
+least~$1$'' immediately before Problem~6.3 for the non-weakly-near-interval
+witness $H_{7, 6}$) having smaller maximum degree or smaller order than
+$H_{7, 6}$, which has $\Delta(H_{7, 6}) = 42$ and $|V(H_{7, 6})| = 51$.
+\item \emph{Problem~6.4:} investigate the minimum order and minimum maximum
+degree of graphs with $\defwloc(G) \ge k$ and with $\defloc(G) = k$.
+\item \emph{Problem~6.6:} decide whether there exists a complete multipartite
+graph with weak local deficiency~$2$ (and parenthetically with local
+deficiency~$2$).
+\end{itemize}
+We also note that Proposition~5.1 of~\cite{CP26} prints $\defwloc$ in its
+displayed bounds on $S_{a, b, c}$ and $\Delta_{r, s, t}$ while its proof
+establishes those bounds for $\defloc$ (whereas Proposition~5.2 of~\cite{CP26}
+proves $\defwloc(S_{a, a, a}) = \defwloc(\Delta_{a, a, a}) = 1$). Regarding
+scope, Conjecture~6.5 of~\cite{CP26} (on graphs with $\Delta \le 5$,
+$\Delta - \delta \le 2$, or bipartite $\Delta \le 8$) and the parenthetical
+$\defloc(G) = 2$ case of Problem~6.6 remain open and are not claimed here.
+
+\subsection{Summary of main results}\label{subsec:results}
+
+A finite graph $G = (V, E)$ is \emph{complete multipartite}, written
+$K_{n_1, \ldots, n_r}$ ($r \ge 1$, $n_s = |V_s| \ge 1$,
+$N = \sum_{s = 1}^r n_s$), if $V$ partitions into independent sets
+$V_1, \ldots, V_r$ with $uv \in E$ whenever $u$ and $v$ lie in distinct parts.
+By Hoffman and Rodger~\cite{HR92}, $G$ is Class~2 if and only if it is
+overfull ($N$ odd and $2 |E(G)| > (N - 1) \Delta(G)$).
+
+\begin{theorem}[Disproof of Problem~6.6 for weak local deficiency]\label{thm:multipartite}
+Every finite complete multipartite graph $G$ satisfies $\defwloc(G) \le 1$. In
+particular, no finite complete multipartite graph has $\defwloc(G) = 2$: one
+has $\defwloc(G) = 0$ if and only if $G$ is interval edge colorable, and
+$\defwloc(G) = 1$ otherwise (including whenever $|V(G)|$ is odd and
+$2 |E(G)| > (|V(G)| - 1) \Delta(G)$).
+\end{theorem}
+
+Theorem~\ref{thm:multipartite} sharpens the general bound $\defwloc(G) \le 2$
+of Theorem~3.3 of~\cite{CP26} across all complete multipartite profiles (and
+subsumes Theorems~3.1 and~3.2 of~\cite{CP26}; see Remark~\ref{rem:cp-32}) via
+an explicit three-regime coloring: an unreduced parity-sandwich coloring when
+$N \le 2 n_1$, an asymmetric midpoint cyclic schedule modulo $N / 2$ when
+$N > 2 n_1$ is even, and the doubling circulant $2(u + v) \bmod N$ when
+$N > 2 n_1$ is odd. For local deficiency we establish the following companion
+bounds (compare Proposition~2.3 of~\cite{CP26} for $\Delta - \delta \le 1$).
+
+\begin{theorem}[Locally near-interval complete multipartite families]\label{thm:loc-families}
+One has $\defloc(G) \le 1$ for: \textup{(1)} every balanced complete
+multipartite graph $K_{a, \ldots, a}$ with $r, a \ge 1$ (with
+$\defloc(K_{a, \ldots, a}) = 0$ when $r = 1$ or $r$ is even); \textup{(2)}
+every split-complete graph $K_{m, 1, \ldots, 1}$ ($m \ge 1$, $t \ge 0$
+singletons); and \textup{(3)} every $K_{a, b, 1}$ ($a, b \ge 1$), which obeys
+$\defg(K_{a, b, 1}) \le 1$.
+\end{theorem}
+
+For Problem~6.1, define the extremal functions
+\begin{align*}
+\fwloc(\Delta) &= \max\{\defwloc(G) : G \text{ simple},\; \Delta(G) = \Delta\},\\
+\floc(\Delta) &= \max\{\defloc(G) : G \text{ simple},\; \Delta(G) = \Delta\},\\
+\fwlocb(\Delta) &= \max\{\defwloc(G) :
+  G \text{ connected simple bipartite},\; \Delta(G) = \Delta\},\\
+\flocb(\Delta) &= \max\{\defloc(G) :
+  G \text{ connected simple bipartite},\; \Delta(G) = \Delta\},
+\end{align*}
+and define $\gwloc(N), \gloc(N), \gwlocb(N), \glocb(N)$ analogously with
+$|V(G)| = N$ in place of $\Delta(G) = \Delta$.
+
+\begin{theorem}[Linear growth for Problem~6.1]\label{thm:prob61}
+The following bounds hold:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item For every finite simple graph $G$, one has the upper bounds
+$\defwloc(G) \le \defloc(G) \le \max\{\Delta(G) - 1, 0\}$ and also
+$\defloc(G) \le \max\{|V(G)| - 2, 0\}$. When $G$ is bipartite,
+$\defwloc(G) \le \defloc(G) \le \max\{\Delta(G) - 2, 0\}$ and
+$\defloc(G) \le \max\{|V(G)| - 3, 0\}$; hence every bipartite $G$ with
+$\Delta(G) \le 2$ is interval edge colorable.
+\item For every $n \ge 132$ and $\varepsilon \in \{0, 1\}$, there exists a
+connected simple bipartite graph $G_{n, \varepsilon}$ on $2n + 1 + \varepsilon$
+vertices with $\Delta(G_{n, \varepsilon}) = n$ and
+$\defwloc(G_{n, \varepsilon}) \ge \lfloor n / 132 \rfloor$.
+\item Consequently, for every $\Delta \ge 132$ and every $N \ge 265$,
+\begin{gather}
+\lfloor \Delta / 132 \rfloor \le \fwlocb(\Delta) \le \fwloc(\Delta)
+  \le \floc(\Delta) \le \Delta - 1,\label{eq:f-deg}\\
+\lfloor (N - 2) / 264 \rfloor \le \gwlocb(N) \le \gwloc(N)
+  \le \gloc(N) \le N - 2,\label{eq:g-ord}
+\end{gather}
+together with $\fwlocb(\Delta) \le \flocb(\Delta) \le \Delta - 2$ and
+$\gwlocb(N) \le \glocb(N) \le N - 3$.
+\end{enumerate}
+\end{theorem}
+
+Thus Vizing's $\Delta - 1$ bound~\cite{Viz64} and Konig's $\Delta - 2$
+bound~\cite{Kon16} are tight up to a constant factor even for $\defwloc$ on
+connected bipartite graphs, combining a Pinsker-type four-bijection
+expander~\cite{Pin73} with a discrete coarea estimate on the middle third of
+the apex edge colors. We complement Theorem~\ref{thm:prob61} by raising the
+explicit local-deficiency slope from $1/5$ to $1/3$ and determining the exact
+logarithmic ceiling of the tree-apex method of Theorem~5.6 of~\cite{CP26}.
+
+\begin{theorem}[Projective-plane bipartite apex graphs]\label{thm:proj}
+For every finite field $\mathbb{F}$ of order $q$ (hence every prime power
+$q = p^m$, $p$ prime, $m \ge 1$), the incidence-apex graph $\Pi_{\mathbb{F}}$
+of $\mathrm{PG}(2, \mathbb{F})$ is connected, simple, and bipartite of order
+$2(q^2 + q + 1) + 1$ and maximum degree $\Delta = q^2 + q + 1$, and obeys
+\begin{equation}\label{eq:proj-bound}
+q^2 + q \le 3\,\defloc(\Pi_{\mathbb{F}}) + 3q + 2,
+\end{equation}
+so $\defloc(\Pi_{\mathbb{F}}) \ge \lceil (q^2 - 2q - 2) / 3 \rceil$.
+\end{theorem}
+
+For a finite tree $T$ with $|V(T)| \ge 2$, write
+$F(T) = \{v \in V(T) : d_T(v) = 1\}$, write $M(T)$ for the maximum over simple
+paths $P$ in $T$ of the number of edges of $T$ meeting $V(P)$, and write
+$\widetilde{T}$ for the \emph{generalized Hertz graph} adding one apex vertex
+adjacent to all leaves in $F(T)$.
+
+\begin{theorem}[Generalized Hertz bound and sharp tree barrier]\label{thm:tree}
+For every finite tree $T$ on at least $2$ vertices:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item $\defwloc(\widetilde{T}) \ge \lfloor (|F(T)| - 2) / (M(T) + 1) \rfloor$
+and $\defg(\widetilde{T}) \ge |F(T)| - M(T) - 2$.
+\item $|F(T)|^6 \le 3^{M(T) + 4}$, equivalently
+$M(T) \ge 6 \log_3 |F(T)| - 4$.
+\item For every $h \ge 1$, the balanced rooted ternary tree $T_{3, h}$ of
+height $h$ satisfies $|F(T_{3, h})| = 3^h$ and $M(T_{3, h}) = 6h - 3$, so
+$|F(T_{3, h})|^6 = 3^{M(T_{3, h}) + 3}$, and $\widetilde{T_{3, h}}$ is
+connected and bipartite with $\Delta = 3^h$,
+$\defwloc(\widetilde{T_{3, h}}) \ge \lfloor (3^h - 2) / (6h - 2) \rfloor$, and
+$\defg(\widetilde{T_{3, h}}) \ge 3^h - 6h + 1$.
+\end{enumerate}
+\end{theorem}
+
+On $T_{3, h}$ the leading tree-apex constant $(\ln 3) / 6 \approx 0.18310$
+exceeds the binary-tree value $(\ln 2) / 4 \approx 0.17329$ and is optimal
+by Theorem~\ref{thm:tree}(2). Next, for Problem~6.2 we evaluate exact triples
+on Malafiejski's rosettes $\Delta_{r, r, r}$~\cite{GKM01} and Hertz's bipartite
+graphs $H_{p, q}$~\cite{BODB16,BHD09,CP26}.
+
+\begin{theorem}[Exact triples and strict realizations for Problem~6.2]\label{thm:prob62}
+The following exact evaluations and realizations hold:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item For every $r \ge 5$,
+$(\defg, \defloc, \defwloc)(\Delta_{r, r, r}) =
+(r - 4,\; \lfloor (r - 2) / 3 \rfloor,\; 1)$, noting
+$\lfloor (r - 2) / 3 \rfloor = \lceil (r - 4) / 3 \rceil$.
+\item For all $p, q \ge 4$ with $D = pq - p - 2q - 2 \ge 1$, the connected
+bipartite graph $H_{p, q}$ satisfies $\defg(H_{p, q}) = D$ and
+$\defloc(H_{p, q}) = \lceil D / 5 \rceil$. Moreover, for every $m \ge 1$ and
+every $q \ge q_0(m) = \lfloor (2m^2 + 3m + 1) / 2 \rfloor + 1$, one has
+$\defwloc(H_{2(m + 1), q}) = m$.
+\item Consequently: \textup{(a)} for all $m \ge 1$ and
+$q \ge \max(q_0(m), 6)$, $G = H_{2(m + 1), q}$ is connected and bipartite with
+$\defg(G) = D > \defloc(G) = \lceil D / 5 \rceil > \defwloc(G) = m$, where
+$D = 2mq - 2m - 4$; \textup{(b)} every triple $(k, l, 1)$ with $l \ge 2$ and
+$k \ge 3l - 2$ is realized; and \textup{(c)} setting
+$D_0(m) = 2m q_0(m) - 2m - 4$, every triple $(k, l, m)$ with $m \ge 1$,
+$l \ge \max(m + 1, \lceil D_0(m) / 5 \rceil)$, and $k \ge D_0(m) + 3l - 2$ is
+realized.
+\end{enumerate}
+\end{theorem}
+
+Part~(2) recovers the deficiency formula of~\cite{BODB16,BHD09} and provides
+matching upper bounds to Corollaries~5.5 and~5.7 of~\cite{CP26} across all
+$p, q \ge 4$ ($D \ge 1$) and all $q \ge q_0(m)$. Finally, we address
+Problems~6.3 and~6.4 (summarized in Table~\ref{tab:small}).
+
+\begin{theorem}[Small witnesses and linear bounds for Problems~6.3--6.4]\label{thm:prob634}
+The following constructions and bounds hold:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item For all $a, b \ge 2$, the graph $\widehat{K}_{a, b}$ formed by
+subdividing each edge of $K_{a, b}$ once and joining an apex to all $ab$
+subdivision vertices is connected and bipartite of order $1 + a + b + ab$ and
+maximum degree $ab$, with $\defwloc(\widehat{K}_{a, b}) \ge k + 1$ whenever
+$ab \ge (k + 1)(a + b + 3) + 2$. In particular, $\widehat{K}_{5, 6}$ has
+$\Delta = 30$, $|V| = 42$, and $\defwloc(\widehat{K}_{5, 6}) \ge 2$, and
+$\defwloc(\widehat{K}_{2k + 3, 2k + 4}) \ge k + 1$ for every $k \ge 1$.
+\item Adjoining an apex to all $15$ synthemes and $13$ of the $15$ duads of
+Tutte's $8$-cage~\cite{Tut47} (the $30$-vertex Levi graph of $\mathrm{GQ}(2, 2)$)
+gives a connected simple graph $\mathcal{T}_{28}^+$ with $\Delta = 28$,
+$|V| = 31$, and $\defwloc(\mathcal{T}_{28}^+) \ge 2$.
+\item For every $k \ge 1$, any finite simple graph $G$ with $\defloc(G) \ge k$
+obeys $\Delta(G) \ge k + 1$ and $|V(G)| \ge k + 2$ (and $\Delta(G) \ge k + 2$,
+$|V(G)| \ge k + 3$ when bipartite); conversely, there exists a connected
+bipartite $G$ with $|V(G)| = 264k + 1$, $\Delta(G) = 132k$, and
+$\defloc(G) \ge \defwloc(G) \ge k$, and a connected $H$ with
+$|V(H)| \le 9k + 10$, $\Delta(H) \le 9k + 6$, and $\defloc(H) = k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Connected graphs with $\defwloc(G) \ge 2$ (Problem~6.3).}\label{tab:small}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Graph $G$ & Bipartite & $\Delta(G)$ & $|V(G)|$ & Bound & Source \\
+\midrule
+$H_{7, 6}$ & yes & $42$ & $51$ & $\defwloc(G) \ge 2$ & \cite{CP26} \\
+$H_{6, 8}$ & yes & $48$ & $56$ & $\defwloc(G) = 2$ & Theorem~\ref{thm:prob62} \\
+$\widehat{K}_{5, 6}$ & yes & $30$ & $42$ & $\defwloc(G) \ge 2$ & Theorem~\ref{thm:prob634}(1) \\
+$\mathcal{T}_{28}^+$ & no & $28$ & $31$ & $\defwloc(G) \ge 2$ & Theorem~\ref{thm:prob634}(2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Foundational Characterizations and Upper Bounds}\label{sec:found}
+
+\begin{proposition}[Pendant and missing-color equivalences]\label{prop:equiv}
+Let $G = (V, E)$ be a finite simple graph and let $k \ge 0$ be an integer.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item $\defg(G) \le k$ if and only if some proper coloring $f : E \to
+\mathbb{Z}$ satisfies $\sum_{v \in V} \defloc(f(v)) \le k$.
+\item $\defloc(G) \le k$ if and only if some proper coloring $f : E \to
+\mathbb{Z}$ satisfies $\defloc(f(v)) \le k$ for every $v \in V$, if and only if
+attaching exactly $k$ pendant edges at every vertex of $G$ produces an interval
+edge colorable graph.
+\item $\defwloc(G) \le \defloc(G) \le \defg(G)$, and each of the three
+invariants vanishes if and only if $G$ is interval edge colorable.
+\item For any two finite simple graphs $G_1$ and $G_2$, their disjoint union
+$U = G_1 \sqcup G_2$ obeys $\defg(U) = \defg(G_1) + \defg(G_2)$, together with
+\begin{align*}
+\defloc(U) &= \max\{\defloc(G_1), \defloc(G_2)\}, \\
+\defwloc(U) &= \max\{\defwloc(G_1), \defwloc(G_2)\}.
+\end{align*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Injecting $E$ into $\{0, \ldots, |E| - 1\}$ shows all three defining sets are
+nonempty: given any proper coloring $f$ of $G$, putting
+$p(v) = \defloc(f(v))$ and bijectively coloring the $p(v)$ pendant edges at $v$
+with $[\min f(v), \max f(v)] \setminus f(v)$ yields an interval coloring $f^+$
+of $G^{+p}$ (every pendant vertex has degree~$1$). If $\sum_v p(v) \le k$ (and
+$V \ne \emptyset$), attach $k - \sum_v p(v)$ extra pendants at a chosen vertex
+$v_0$ and color them consecutively above $\max f^+(v_0)$ (or by $1, \ldots, k$
+if $f^+(v_0) = \emptyset$). If $p(v) \le k$ for all $v$, attach $k - p(v)$
+extra pendants at each $v$ colored consecutively above $\max f^+(v)$ (or by
+$0, \ldots, k - 1$ if $f^+(v) = \emptyset$) to reach the constant function $k$.
+Conversely, restricting an interval coloring $F$ of $G^{+p}$ to $f = F|_E$ is
+proper on $G$ and gives $[\min f(v), \max f(v)] \subseteq F(v)$ with
+$|F(v)| = |f(v)| + p(v)$ whenever $f(v) \ne \emptyset$, so
+$\defloc(f(v)) \le p(v)$, proving~(1) and~(2).
+
+For~(3), if $\defloc(A) \le k$, no block $[x, x + k] \subseteq
+[\min A, \max A]$ of size $k + 1$ can miss $A$, so $A$ has weak local
+deficiency at most $k$; thus $\defwloc(G) \le \defloc(G) \le \defg(G)$, and
+weak local deficiency~$0$ is equivalent to every $f(v)$ being an interval.
+Part~(4) follows because proper colorings on $G_1 \sqcup G_2$ correspond
+bijectively to pairs of proper colorings on $G_1$ and $G_2$ with identical
+vertex color sets.
+\end{proof}
+
+\begin{lemma}[Vertex span inequalities]\label{lem:span}
+For any proper coloring $f : E \to \mathbb{Z}$ and neighbors $u, w$ of $v \in V$:
+\textup{(1)} $f(vw) - f(vu) \le d_G(v) - 1 + \defloc(f(v))$; and \textup{(2)}
+if $f(v)$ has weak local deficiency at most $k$, then
+$f(vw) - f(vu) \le (k + 1)(d_G(v) - 1)$.
+\end{lemma}
+
+\begin{proof}
+Properness gives $|f(v)| = d_G(v) \ge 1$, so~(1) is immediate from
+\eqref{eq:set-locdef}. For~(2), sorting $f(v)$ as
+$c_0 < c_1 < \dots < c_{d - 1}$ ($d = d_G(v)$), each step obeys
+$c_{i + 1} - c_i \le k + 1$ (else $x = c_i + 1$ places an element of $f(v)$
+strictly between $c_i$ and $c_{i + 1}$), and telescoping gives
+$c_{d - 1} - c_0 \le (k + 1)(d - 1)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:prob61}\textup{(1)}]
+If $f : E \to \{0, \ldots, q - 1\}$ ($q \ge 1$) is proper, then for every $v$
+with $d_G(v) \ge 2$ one has $\defloc(f(v)) = (\max f(v) - \min f(v) + 1) -
+d_G(v) \le q - 2$, so $\defloc(G) \le \max(q - 2, 0)$ by
+Proposition~\ref{prop:equiv}(2). By Vizing's theorem~\cite{Viz64} (proved in
+full from scratch via maximal Vizing fans and two-color Kempe-chain swaps by
+induction on $|E|$), we may take $q = \Delta(G) + 1$, giving
+$\defwloc(G) \le \defloc(G) \le \max(\Delta(G) - 1, 0) \le
+\max(|V(G)| - 2, 0)$. When $G$ is bipartite and $\Delta(G) \ge 1$, Konig's
+theorem~\cite{Kon16} (proved by induction on $|E|$ via a single $(\alpha,
+\beta)$-chain swap, which cannot link the endpoints of a new edge $xy$ without
+creating an odd cycle) allows $q = \Delta(G)$, giving
+$\defwloc(G) \le \defloc(G) \le \max(\Delta(G) - 2, 0) \le
+\max(|V(G)| - 3, 0)$ and $\defloc(G) = 0$ when $\Delta(G) \le 2$.
+\end{proof}
+
+\section{Complete Multipartite Graphs and Problem 6.6}\label{sec:multipartite}
+
+\subsection{Three-regime universal coloring and dichotomy}\label{subsec:regimes}
+
+We use the following \emph{parity-sandwich} observation: if
+$A \subseteq \mathbb{Z}$, $\mathrm{par} \in \{0, 1\}$, and $\ell \le h$ satisfy
+$\{2t + \mathrm{par} : \ell \le t \le h\} \subseteq A \subseteq
+[2\ell + \mathrm{par} - 1,\; 2h + \mathrm{par} + 1]$, then $A$ has weak local
+deficiency at most~$1$, because for every $x$ with
+$2\ell + \mathrm{par} - 1 \le x$ and $x + 1 < 2h + \mathrm{par} + 1$, the
+unique member of $\{x, x + 1\}$ congruent to $\mathrm{par} \pmod{2}$ has the
+form $2t + \mathrm{par}$ with $\ell \le t \le h$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:multipartite}]
+Let $G = (V, E)$ be complete multipartite with $r \ge 1$ nonempty parts. If
+$r = 1$, $G$ is edgeless and $\defwloc(G) = 0$. Assume $r \ge 2$, sort the part
+sizes as $a = n_0 \ge n_1 \ge \dots \ge n_{r - 1} \ge 1$, set
+$N = \sum_{s = 0}^{r - 1} n_s \ge a + 1$, and index $V = \{z_0, \ldots,
+z_{N - 1}\}$ in consecutive part blocks
+$V_s = \{z_u : L_s \le u < L_s + n_s\}$, where $L_s = \sum_{t < s} n_t$.
+
+\emph{Regime~1 ($N \le 2a$).} Set $R = N - a$, so $1 \le R \le a$. Color cross
+edges by $f(z_i, z_{a + u}) = 2(i + u)$ ($0 \le i < a$, $0 \le u < R$) and
+internal edges of $V \setminus V_0$ (between distinct parts) by
+$f(z_{a + u}, z_{a + v}) = 2(u + v) + 1$ ($0 \le u, v < R$). Opposite parities
+and injectivity in each coordinate ensure properness. For $0 \le i < a$,
+$f(z_i) = \{2(i + u) : 0 \le u < R\}$ is a step-$2$ progression (gap~$1$). For
+$0 \le u < R$, edges to $V_0$ supply every $2t$ with $u \le t \le u + a - 1$,
+while every $2(u + v) + 1$ satisfies
+$2u + 1 \le 2(u + v) + 1 \le 2(u + a - 1) + 1$ since $v \le R - 1 \le a - 1$,
+so the parity-sandwich criterion ($\mathrm{par} = 0$) gives weak local
+deficiency at most~$1$.
+
+\emph{Regime~2 ($N > 2a$ and $N = 2M$ even).} Here $M \ge a + 1$, so every part
+has $1 \le n_s \le M - 1$. Split $\{0, \ldots, 2M - 1\}$ into
+$\mathcal{L} = \{0, \ldots, M - 1\}$ and
+$\mathcal{R} = \{M, \ldots, 2M - 1\}$, and for $z_u, z_v$ in distinct parts set
+\begin{equation}\label{eq:regime2}
+f(z_u, z_v) = \begin{cases}
+  2\bigl((u + v) \bmod M\bigr), & \text{if } u, v \in \mathcal{L},\\
+  2\bigl((u + v + 1) \bmod M\bigr), & \text{if } u, v \in \mathcal{R},\\
+  2\bigl((u + v) \bmod M\bigr) + 1, & \text{otherwise}.
+\end{cases}
+\end{equation}
+Then $f$ is symmetric with values in $[0, 2M - 1]$, and at any fixed $z_u$ the
+neighbors in $\mathcal{L}$ and in $\mathcal{R}$ use disjoint parities and are
+each injective modulo~$M$, so $f$ is proper. Fix $z_u \in V_s$. If
+$V_s \subseteq \mathcal{L}$ (or $V_s \subseteq \mathcal{R}$), then $z_u$ is
+adjacent to all of $\mathcal{R}$ (or all of $\mathcal{L}$), so $f(z_u)$
+contains $\{2t + 1 : 0 \le t < M\}$ inside $[0, 2M - 1]$ and obeys the
+parity-sandwich criterion ($\mathrm{par} = 1$). Otherwise $V_s$ straddles $M$:
+$V_s = \{z_v : M - c_1 \le v \le M + c_2 - 1\}$ with $c_1, c_2 \ge 1$ and
+$c_1 + c_2 = n_s \le M - 1$. We verify $\{x, x + 1\} \cap f(z_u) \ne \emptyset$
+for every $0 \le x \le 2M - 2$:
+\begin{itemize}[leftmargin=2em]
+\item If $u \in \mathcal{L}$: $2t \notin f(z_u)$ means
+$t \equiv u - j \pmod{M}$ for some $1 \le j \le c_1$, while
+$2t + 1 \notin f(z_u)$ means $t \equiv u + k \pmod{M}$ for some
+$0 \le k < c_2$. Missing $\{2t, 2t + 1\}$ forces $M \mid (j + k)$ with
+$1 \le j + k \le c_1 + c_2 - 1 \le M - 2$, and missing $\{2t + 1, 2t + 2\}$
+forces $M \mid (j + k + 1)$ with $2 \le j + k + 1 \le c_1 + c_2 \le M - 1$,
+both impossible.
+\item If $u \in \mathcal{R}$: owing to the shift $+1$ on
+$\mathcal{R} \times \mathcal{R}$, $2t \notin f(z_u)$ means
+$t \equiv u + k + 1 \pmod{M}$ ($0 \le k < c_2$) while
+$2t + 1 \notin f(z_u)$ means $t \equiv u - j \pmod{M}$ ($1 \le j \le c_1$).
+Missing $\{2t, 2t + 1\}$ forces $M \mid (j + k + 1)$ with
+$2 \le j + k + 1 \le M - 1$, and missing $\{2t + 1, 2t + 2\}$ forces
+$M \mid (j + k)$ with $1 \le j + k \le M - 2$, again both impossible.
+\end{itemize}
+
+\emph{Regime~3 ($N > 2a$ and $N = 2M + 1$ odd).} Here $M \ge a$, so
+$1 \le n_s \le M$. For $z_u, z_v$ in distinct parts, set
+\begin{equation}\label{eq:regime3}
+f(z_u, z_v) = \bigl(2(u + v)\bigr) \bmod N \in \{0, 1, \ldots, 2M\}.
+\end{equation}
+Since $2(M + 1) \equiv 1 \pmod{N}$, $f$ is proper, and for $z_u \in V_s$ the
+missing colors in $[0, 2M]$ are $\{2(u + v) \bmod N : L_s \le v < L_s + n_s\}$.
+If both $x$ and $x + 1$ ($0 \le x < 2M$) were missing, with witnesses
+$v_1, v_2 \in [L_s, L_s + n_s - 1]$, subtracting and multiplying by $M + 1$
+would give $v_2 - v_1 \equiv M + 1 \pmod{N}$; yet $|v_2 - v_1| \le n_s - 1 \le
+M - 1$, so $(v_2 - v_1) - (M + 1) \in [-2M, -2]$ contains no multiple of
+$N = 2M + 1$. Thus every $f(z_u)$ has weak local deficiency at most~$1$.
+
+To illustrate, on $K_{3, 3, 2}$ ($N = 8$, $M = 4$, straddling part
+$\{z_3, z_4, z_5\}$), Regime~2 produces $f(z_3) = \{0, 2, 3, 5, 6\}$,
+$f(z_4) = \{0, 1, 3, 5, 6\}$, and $f(z_5) = \{0, 2, 3, 5, 7\}$; on
+$K_{3, 3, 1}$ ($N = 7$, $M = 3$), Regime~3 produces
+$f(z_0) = \{1, 3, 5, 6\}$, $f(z_1) = \{0, 1, 3, 5\}$,
+$f(z_2) = \{0, 2, 3, 5\}$, and at the singleton $f(z_6) = \{0, 1, 2, 4, 5, 6\}$, each having
+maximum gap~$1$.
+
+Regimes~1--3 prove $\defwloc(G) \le 1$ (so $\defwloc(G) \ne 2$), and
+Proposition~\ref{prop:equiv}(3) yields the $\{0, 1\}$ dichotomy. If $N$ is odd
+and $2 |E(G)| > (N - 1) \Delta(G)$, then $\Delta = \Delta(G) \ge 1$ and
+reducing any hypothetical interval coloring modulo~$\Delta$ would be a proper
+$\Delta$-edge-coloring into matchings of size at most $(N - 1) / 2$,
+contradicting $2 |E(G)| > (N - 1) \Delta$; hence $\defwloc(G) = 1$.
+\end{proof}
+
+\begin{remark}\label{rem:cp-32}
+Theorem~3.2 of~\cite{CP26} considers complete multipartite graphs $G$ with a
+unique largest part $X$, colors $H = G - X$ (of order $n$) by
+$\alpha(v_i v_j) = i + j - 1 \bmod n$, and indexes $H$ assuming each residue in
+$\{1, \ldots, n\}$ occurs as the unique starting color of a vertex's cyclic
+interval; when $H$ has parts of size $\ge 2$ (such as $G = K_{3, 2, 2}$ with
+$H = K_{2, 2}$), two vertices share a starting color. The three-regime coloring
+above bypasses cyclic relabeling and treats all profiles uniformly. Since each
+regime may introduce multiple isolated size-$1$ gaps at a vertex, the
+existence of a complete multipartite graph with $\defloc(G) = 2$ remains open.
+\end{remark}
+
+\subsection{Locally near-interval families}\label{subsec:loc-fam}
+
+\begin{proof}[Proof of Theorem~\ref{thm:loc-families}]
+\textup{(1)} For $G = K_{a, \ldots, a}$, $r = 1$ is edgeless ($\defloc = 0$);
+for $r \ge 2$, $G$ is $\Delta$-regular with $\Delta = (r - 1)a$, so any Vizing
+$(\Delta + 1)$-edge-coloring into $\{0, \ldots, \Delta\}$ leaves at most one
+missing color in $[0, \Delta]$ at every vertex, giving $\defloc(G) \le 1$. When
+$r = 2m$ is even, standard $1$-factorization of $K_{2m}$ blown up by Latin
+squares on $\{0, \ldots, a - 1\}$ yields a proper $\Delta$-edge-coloring into
+$\{0, \ldots, \Delta - 1\}$, hence an interval coloring ($\defloc(G) = 0$).
+
+\textup{(2)} For $K_{m, 1, \ldots, 1}$ with $t \ge 1$ singletons
+$U = \{u_0, \ldots, u_{t - 1}\}$ and part $A = \{a_0, \ldots, a_{m - 1}\}$
+(the case $t = 0$ being edgeless), put $m_1 = \lfloor m / 2 \rfloor$ and
+$m_2 = m - m_1$, and define $f(u_x, u_y) = x + y$ ($x \ne y$),
+$f(u_x, a_i) = x - 1 - i$ ($0 \le i < m_1$), and
+$f(u_x, a_{m_1 + j}) = x + t + j$ ($0 \le j < m_2$). Then
+$f(a_i) = [-1 - i, t - 2 - i]$ and $f(a_{m_1 + j}) = [t + j, 2t - 1 + j]$ are
+intervals of size $t$, and
+$f(u_x) = [x - m_1, x + t + m_2 - 1] \setminus \{2x\}$ has cardinality
+$m + t - 1 = d(u_x)$ and $\defloc(f(u_x)) \le 1$, proving properness and
+$\defloc \le 1$.
+
+\textup{(3)} For $K_{a, b, 1}$ on $\{\alpha_0, \ldots, \alpha_{a - 1}\} \sqcup
+\{\beta_0, \ldots, \beta_{b - 1}\} \sqcup \{\gamma\}$, set
+$f(\alpha_i, \beta_j) = i + j$, $f(\gamma, \alpha_i) = i + b$, and
+$f(\gamma, \beta_j) = j - 1$. Then $f(\alpha_i) = [i, i + b]$ and
+$f(\beta_j) = [j - 1, j + a - 1]$ are intervals, while
+$f(\gamma) = [-1, a + b - 1] \setminus \{b - 1\}$ has sole missing color
+$b - 1$, giving $\defloc(K_{a, b, 1}) \le \defg(K_{a, b, 1}) \le 1$.
+\end{proof}
+
+\section{Linear Growth for Problem 6.1, Projective Planes, and Trees}\label{sec:prob61}
+
+\subsection{Four-permutation bipartite expander-apex graphs}\label{subsec:pinsker}
+
+\begin{lemma}[Elementary quarter and third binomial bounds]\label{lem:binom}
+\textup{(1)} For all $m \ge 0$,
+$(4m + 1) \bigl(27^m \binom{4m}{m}\bigr)^2 \le 2 \cdot 256^{2m}$; hence for all
+$n \ge 0$, setting $M = \lfloor n / 4 \rfloor$ and $r_4 = n \bmod 4$, one has
+$(4M + 1) \cdot 27^{2M} \binom{n}{M}^2 \le 2 \cdot 2^{2 r_4} \cdot 256^{2M}$.
+\textup{(2)} For all $k \ge 0$,
+$27^{2k} \le (6k + 1) \bigl(4^k \binom{3k}{k}\bigr)^2$; hence for all $n \ge 1$
+and $s_0 = \lfloor (n + 2) / 3 \rfloor$, one has
+$27^{2 s_0} \le 9 (6 s_0 + 1) \cdot 4^{2 s_0} \binom{n}{s_0}^2$.
+\end{lemma}
+
+\begin{proof}
+For~(1), $m = 0$ is $1 \le 2$, and using
+$3(m + 1)(3m + 2)(3m + 1) \binom{4m + 4}{m + 1} =
+4(4m + 3)(4m + 2)(4m + 1) \binom{4m}{m}$, the inductive step reduces to
+$4096 (m + 1)^2 (3m + 2)^2 (3m + 1)^2 - 81 (4m + 5)(4m + 1)(4m + 3)^2 (4m + 2)^2
+= 23040 m^4 + 48384 m^3 + 37552 m^2 + 13040 m + 1804 > 0$; Pascal's rule then
+gives $\binom{4M + r_4}{M} \le 2^{r_4} \binom{4M}{M}$. For~(2), $k = 0$ is
+$1 = 1$, and using
+$2(k + 1)(2k + 1) \binom{3k + 3}{k + 1} = 3(3k + 2)(3k + 1) \binom{3k}{k}$, the
+inductive step reduces to
+$4(6k + 7)(3k + 2)^2 (3k + 1)^2 - 81(6k + 1)(k + 1)^2 (2k + 1)^2 =
+54 k^3 + 171 k^2 + 132 k + 31 > 0$; for $r = 3 s_0 - n \in \{0, 1, 2\}$,
+absorption yields $\binom{3 s_0}{s_0} \le 3 \binom{n}{s_0}$, and squaring
+concludes.
+\end{proof}
+
+\begin{lemma}[Four uniformly expanding bijections]\label{lem:expander}
+For every $n \ge 132$, setting $M = \lfloor n / 4 \rfloor$ and
+$s_0 = \lfloor (n + 2) / 3 \rfloor$, one has
+\begin{equation}\label{eq:pinsker-num}
+\bigl(\lfloor n / 2 \rfloor + 1\bigr) \binom{n}{M} 2^{n + 3M}
+  < \binom{n}{s_0}^3,
+\end{equation}
+and hence there exist bijections $\pi_0, \pi_1, \pi_2, \pi_3$ of
+$\{0, \ldots, n - 1\}$ such that for every $S \subseteq \{0, \ldots, n - 1\}$
+with $s_0 \le |S| \le \lfloor 2n / 3 \rfloor$, the mixed target set
+$\partial_\pi(S) = \{b : (\exists j,\; \pi_j^{-1}(b) \in S) \wedge
+(\exists j,\; \pi_j^{-1}(b) \notin S)\}$ satisfies $|\partial_\pi(S)| > M$.
+\end{lemma}
+
+\begin{proof}
+Squaring~\eqref{eq:pinsker-num}, multiplying by
+$(4M + 1) 27^{2M} (9(6 s_0 + 1) 4^{2 s_0})^3$, invoking Lemma~\ref{lem:binom},
+and canceling $\lfloor n / 2 \rfloor + 1 \le 4M + 1$ (as $M \ge 33$) along
+with $2n + 22M + 2 r_4 + 12 s_0 \le 46M + 8 r_4 + 8$,
+$18 s_0 + 6M \ge 30M + 6 r_4$, and $2^{8 r_4} \le 3^{6 r_4}$ reduces
+\eqref{eq:pinsker-num} to
+$373248 (\lfloor n / 2 \rfloor + 1)(6 s_0 + 1)^3 \cdot 2^{46M} < 3^{30M}$,
+where $373248 = 2 \cdot 729 \cdot 256$. Writing $M = 3q + (M \bmod 3)$ with
+$q \ge 11$, induction gives
+$P(q) = 373248 (6q + 6)(24q + 25)^3 < 25^q$ (at $q = 11$,
+$P(11) = 648{,}669{,}553{,}496{,}064 < 2{,}384{,}185{,}791{,}015{,}625 =
+25^{11}$, and $P(q + 1) \le 4 P(q)$ for $q \ge 11$), and combining
+$25 \cdot 2^{138} = (5 \cdot 2^{69})^2 < 3^{90}$ with $2^{46} < 3^{30}$ proves
+\eqref{eq:pinsker-num}.
+
+In $\Omega = (S_n)^4$, let $\mathcal{B}_S$ be the set of tuples with
+$|\partial_\pi(S)| \le M$. By $\partial_\pi(S^c) = \partial_\pi(S)$, we need
+only consider sizes $s = |S| \in [s_0, \lfloor n / 2 \rfloor]$. Any
+$\pi \in \mathcal{B}_S$ is specified by an $M$-superset $B_{\mathrm{mix}}$ of
+$\partial_\pi(S)$, the unmixed image $B_0 \subseteq B_{\mathrm{mix}}^c$ (at
+most $2^{n - M}$ choices), and four subsets $U_j \subseteq B_{\mathrm{mix}}$
+with $|B_0 \cup U_j| = s$ (at most $2^M$ choices each, with
+$n! / \binom{n}{s}$ permutations mapping $S$ to $B_0 \cup U_j$), giving
+$|\mathcal{B}_S| \binom{n}{s}^4 \le \binom{n}{M} 2^{n + 3M} (n!)^4$. Summing
+over all $\binom{n}{s}$ sets $S$ and over $s \in [s_0, \lfloor n / 2 \rfloor]$
+(where $\binom{n}{s_0} \le \binom{n}{s}$) and applying~\eqref{eq:pinsker-num}
+yields $\bigl|\bigcup_S \mathcal{B}_S\bigr| < (n!)^4 = |\Omega|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:prob61}\textup{(2)--(3)}]
+For $n \ge 132$ and $\varepsilon \in \{0, 1\}$, pick $\pi$ from
+Lemma~\ref{lem:expander} and build $G_{n, \varepsilon}$ on
+$\{u_0\} \sqcup \{a_0, \ldots, a_{n - 1}\} \sqcup \{b_0, \ldots, b_{n - 1}\}
+\sqcup L_\varepsilon$ ($|L_\varepsilon| = \varepsilon$) with edges $u_0 a_i$
+for all $i$, $a_i b_m$ whenever $\pi_j(i) = m$ for some $j \in \{0, 1, 2, 3\}$
+(merging parallel edges), and a pendant edge $\ell_0 b_0$ when
+$\varepsilon = 1$. Then $G_{n, \varepsilon}$ is connected, simple, and
+bipartite of order $2n + 1 + \varepsilon$, with $d(u_0) = n = \Delta$,
+$d(a_i) \le 5$, $d(b_0) \le 4 + \varepsilon$, and $d(b_m) \le 4$ ($m \ge 1$).
+
+Let $f$ realize $k = \defwloc(G_{n, \varepsilon})$ and put $g(i) = f(u_0 a_i)$
+(injective), $w(0) = 11 + \varepsilon$, and $w(m) = 11$ ($m \ge 1$). Whenever
+$\pi_{j_1}(i_1) = \pi_{j_2}(i_2) = m$, applying Lemma~\ref{lem:span}(2) along
+$a_{i_1} - b_m - a_{i_2}$ yields $g(i_2) - g(i_1) \le w(m)(k + 1)$. Sort $g$
+as $g(\sigma(0)) < \dots < g(\sigma(n - 1))$, set $r_1 = s_0 - 1$,
+$r_2 = \lfloor 2n / 3 \rfloor$, and
+$\mathcal{I} = [g(\sigma(r_1)), g(\sigma(r_2))) \cap \mathbb{Z}$, so
+$|\mathcal{I}| \ge r_2 - r_1$ and every $t \in \mathcal{I}$ has sublevel set
+$S_t = \{i : g(i) \le t\}$ of size in $[s_0, \lfloor 2n / 3 \rfloor]$, whence
+$|\partial_\pi(S_t)| \ge M + 1$. Each $m$ lies in $\partial_\pi(S_t)$ for at
+most $\max_j g(\pi_j^{-1}(m)) - \min_j g(\pi_j^{-1}(m)) \le w(m)(k + 1)$ values
+of $t$, so double counting gives
+\begin{equation}\label{eq:coarea}
+|\mathcal{I}| (M + 1) \le \sum_{t \in \mathcal{I}} |\partial_\pi(S_t)|
+  \le \sum_{m = 0}^{n - 1} w(m)(k + 1) \le (11n + 1)(k + 1).
+\end{equation}
+Here $4(M + 1) \ge n + 1$, $3 |\mathcal{I}| \ge n - 1$ always, and
+$3 |\mathcal{I}| \ge n + 3$ when $3 \mid n$. If $132(k + 1) = n$, then
+$3 \mid n$ and $12 |\mathcal{I}| (M + 1) \ge n^2 + 4n + 3 > n^2 + 12(k + 1)$;
+if $132(k + 1) \le n - 1$, then
+$12 |\mathcal{I}| (M + 1) \ge n^2 - 1 > n^2 - n + 12(k + 1) \ge
+12(11n + 1)(k + 1)$, both contradicting~\eqref{eq:coarea}. Thus
+$k \ge \lfloor n / 132 \rfloor$, proving~(2). Instantiating $G_{\Delta, 0}$ and
+$G_{\lfloor (N - 1) / 2 \rfloor, (N - 1) \bmod 2}$ with part~(1) yields~(3).
+\end{proof}
+
+\subsection{Projective-plane apex graphs and the tree barrier}\label{subsec:proj-tree}
+
+\begin{proof}[Proof of Theorem~\ref{thm:proj}]
+Over a finite field $\mathbb{F}$ of order $q \ge 2$, represent points
+$\mathcal{P}$ and lines $\mathcal{L}$ of $\mathrm{PG}(2, \mathbb{F})$ as two
+copies of the $q^2 + q + 1$ left-normalized vectors
+$\{(1, a, b)\} \sqcup \{(0, 1, a)\} \sqcup \{(0, 0, 1)\} \subset \mathbb{F}^3$,
+and form $\Pi_{\mathbb{F}}$ on $\{u_0\} \sqcup \mathcal{P} \sqcup \mathcal{L}$
+with edges $u_0 p$ ($p \in \mathcal{P}$) and $p \ell$ whenever
+$p_0 \ell_0 + p_1 \ell_1 + p_2 \ell_2 = 0$. Then $\Pi_{\mathbb{F}}$ is
+connected and bipartite of order $2(q^2 + q + 1) + 1$, with
+$d(u_0) = q^2 + q + 1 = \Delta$, $d(p) = q + 2$, and $d(\ell) = q + 1$, and any
+$p_1, p_2 \in \mathcal{P}$ share a common neighbor $\ell \in \mathcal{L}$ (the
+left-normalized cross product when $p_1 \ne p_2$). If $f$ witnesses
+$k = \defloc(\Pi_{\mathbb{F}})$ and $p_1, p_2$ attain $\min f(u_0)$ and
+$\max f(u_0)$, Lemma~\ref{lem:span}(1) along $p_1 - \ell - p_2$ gives
+$q^2 + q \le (q + 1 + k) + (q + k) + (q + 1 + k) = 3k + 3q + 2$. Taking
+$\mathbb{F} = \mathbb{F}_{p^m}$ covers every prime power $q = p^m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tree}]
+For any simple path $P$ in a finite tree $T$ ($|V(T)| \ge 2$), induction on $P$
+shows $|E_T(P)| = 1 + \sum_{w \in V(P)} (d_T(w) - 1)$, where $E_T(P)$ is the
+set of edges meeting $V(P)$ (no edge leaving the initial vertex can re-enter
+$P$ by acyclicity). In $G = \widetilde{T}$ with apex $u_0$ and $L = |F(T)|$,
+the path $P$ between any distinct leaves $u_1, u_2 \in F(T)$ satisfies
+$\sum_{w \in V(P)} (d_G(w) - 1) = |E_T(P)| + 1 \le M(T) + 1$. Taking $u_1, u_2$
+to attain $\min f(u_0)$ and $\max f(u_0)$ and telescoping
+Lemma~\ref{lem:span}(2) yields $L - 1 \le (k + 1)(M(T) + 1)$ whenever
+$\defwloc(G) \le k$, proving $\defwloc(G) \ge \lfloor (L - 2) / (M(T) + 1)
+\rfloor$; telescoping Lemma~\ref{lem:span}(1) similarly gives
+$L - 1 + \defloc(f(u_0)) \le M(T) + 1 + \sum_{w \in V(P)} \defloc(f(w))$ and
+hence $\defg(G) \ge L - M(T) - 2$.
+
+For~(2), induction proves $c^3 \le 3^c$ for all $c \ge 1$ and
+$d^6 \le 3^{d + 4}$ for all $d \ge 2$ (using $7^6 = 117{,}649 < 139{,}968 =
+3 \cdot 6^6$ for $d \ge 6$). If $L \le 2$, then $L^6 \le 64 < 3^4 \le
+3^{M(T) + 4}$; assume $L \ge 3$. For each oriented edge $(p, v)$, let $B(p, v)$
+be the component of $v$ in $T - pv$ and $W(p, v) = |B(p, v) \cap F(T)|$. Strong
+induction on $|B(p, v)|$ yields a path $Q$ from $v$ avoiding $p$ with
+$W(p, v)^3 \le 3^{\sum_{w \in V(Q)} (d_T(w) - 1)}$: if
+$c = d_T(v) - 1 \ge 1$, pick $z \in N_T(v) \setminus \{p\}$ maximizing
+$W(v, z)$, so $W(p, v)^3 \le c^3 W(v, z)^3 \le 3^c W(v, z)^3$. Next choose a
+leaf-centroid $r \in V(T)$ with $2 W(r, u) \le L$ for all $u \in N_T(r)$; then
+$d = d_T(r) \ge 2$ (since $L \ge 3$). Let $u_1, u_2$ be the two neighbors of
+$r$ with largest values $w_1 \ge w_2$ of $W(r, u)$, so $L \le d w_1$,
+$L - w_1 \le (d - 1) w_2$, and $d w_1 \le (d - 1) L$ (from $2 w_1 \le L$ and
+$d \ge 2$). Expanding $0 \le (d w_1 - L)((d - 1) L - d w_1)$ and canceling
+$d - 1 \ge 1$ gives $L^2 \le d^2 w_1 w_2$. Joining the heavy paths $Q_1, Q_2$
+from $(r, u_1), (r, u_2)$ through $r$ yields a simple path $P$ with
+$M(T) \ge |E_T(P)| = d + b_1 + b_2$ (where $w_i^3 \le 3^{b_i}$), so
+$L^6 \le d^6 w_1^3 w_2^3 \le 3^{d + b_1 + b_2 + 4} \le 3^{M(T) + 4}$.
+
+For~(3), $T_{3, h}$ ($h \ge 1$) on $\{0, 1, 2\}^{\le h}$ is a tree with
+$|F(T_{3, h})| = 3^h$, root degree~$3$, and internal degrees~$4$; splitting any
+path at its shortest word bounds $|E_{T_{3, h}}(P)| \le 6h - 3$, attained by
+$0^h$ to $1^h$ via the root, so $M(T_{3, h}) = 6h - 3$ and
+$|F(T_{3, h})|^6 = 3^{6h} = 3^{M(T_{3, h}) + 3}$, and part~(1) gives the bounds
+on $\widetilde{T_{3, h}}$.
+\end{proof}
+
+\section{Malafiejski Rosettes, Hertz Graphs, and Problem 6.2}\label{sec:prob62}
+
+\begin{proof}[Proof of Theorem~\ref{thm:prob62}]
+\emph{Part~\textup{(1)}.} Given $r \ge 5$, the rosette $\Delta_{r, r, r}$ has
+four hubs $u_0, u_1, u_2, u_3$ and $3r$ vertices $v_{g, j}$ ($g \in \{0, 1, 2\}$,
+$0 \le j < r$) joined to $u_0$, $u_{g + 1}$, and $u_{((g + 1) \bmod 3) + 1}$,
+so $d(u_0) = 3r$ and $d(u_1) = d(u_2) = d(u_3) = 2r$. Any $v_1, v_2$ attaining
+$\min f(u_0)$ and $\max f(u_0)$ share a hub $u_h$ ($h \in \{1, 2, 3\}$), so
+Lemma~\ref{lem:span}(1) along $v_1 - u_h - v_2$ yields
+$3r - 1 \le 2 + (2r - 1) + 2 + \sum_{x \in \{v_1, u_h, v_2\}} \defloc(f(x))$,
+forcing $\defg \ge r - 4$, $\defloc \ge \lceil (r - 4) / 3 \rceil =
+\lfloor (r - 2) / 3 \rfloor$, and $\defwloc \ge 1$. Conversely, for any
+$s_1, s_3 \ge 0$ with $s_1 + s_3 \le r - 4$, assigning
+$(1 + j, 2 + j, 3 + s_1 + j)$ to $(u_0, u_2, u_1)$ at $v_{0, j}$,
+$(r + j, r + 1 + j, r + 2 + j)$ to $(u_3, u_0, u_2)$ at $v_{1, j}$, and
+$(2r - 1 - s_3 + j, 2r + j, 2r + 1 + j)$ to $(u_1, u_3, u_0)$ at $v_{2, j}$ is
+proper with local deficiencies $r - 4 - s_1 - s_3$ at $u_1$, $s_1$ at
+$v_{0, j}$, $s_3$ at $v_{2, j}$, and $0$ elsewhere; $(s_1, s_3) = (0, 0)$ gives
+$\defg \le r - 4$, and $(s_1, s_3) = (\lfloor (r - 2) / 3 \rfloor,
+\lfloor (r - 4) / 3 \rfloor)$ gives $\defloc \le \lfloor (r - 2) / 3 \rfloor$.
+For $\defwloc \le 1$, put $s = r - 4$ and interleave the first $s$ vertices of
+groups $0$ and $1$ as $(1 + 2j, 2 + 2j, 3 + 2j)$ and $(2 + 2j, 3 + 2j, 4 + 2j)$
+($0 \le j < s$), assign $(2s + 1 + t, 2s + 2 + t, 2s + 3 + t)$ and
+$(2r - 4 + t, 2r - 3 + t, 2r - 2 + t)$ for $0 \le t < 4$, and keep
+$(2r - 1 + j, 2r + j, 2r + 1 + j)$ on group~$2$; then $u_0, u_2$ and all
+$v_{g, j}$ have intervals while $u_1, u_3$ each have a step-$2$ prefix joined
+to an interval.
+
+\emph{Part~\textup{(2)}.} Let $H_{p, q}$ have root $a$, apex $d$, branches
+$b_0, \ldots, b_{p - 1}$, and bridges $c_{i, j}$ ($0 \le i < p$, $0 \le j < q$)
+with edges $a b_i, b_i c_{i, j}, d c_{i, j}$, and assume $p, q \ge 4$ and
+$D = pq - p - 2q - 2 \ge 1$. Applying Lemma~\ref{lem:span}(1) between the
+bridges attaining $\min f(d)$ and $\max f(d)$ (through $b_{i_1}$ if
+$i_1 = i_2$, or through $b_{i_1} - a - b_{i_2}$ if $i_1 \ne i_2$) gives
+$pq - 1 \le p + 2q + 1 + \sum_{v \in S} \defloc(f(v))$ with $|S| \le 5$, so
+$\defg(H_{p, q}) \ge D$ and $\defloc(H_{p, q}) \ge \lceil D / 5 \rceil$.
+
+For the matching upper bounds, fix $f(d c_{i, j}) = iq + 1 + j$ (an interval at
+$d$). Setting $f(a b_0) = q + 2$ with $f(b_0 c_{0, j}) = 2 + j$,
+$f(a b_i) = iq + 3$ ($1 \le i \le p - 3$) with $b_i c_{i, j}$ taking
+$iq + 2, iq + 1$ and $iq + 2 + j$ ($j \ge 2$), $f(a b_{p - 2}) = (p - 1)q - 2$
+with $(p - 2)q + j$ ($j \le q - 3$) and $(p - 1)q, (p - 1)q - 1$, and
+$f(a b_{p - 1}) = (p - 1)q - 1$ with $(p - 1)q + j$ puts all $D$ missing colors
+at $a$ and $0$ elsewhere, giving $\defg(H_{p, q}) \le D$. To achieve
+$\defloc \le k = \lceil D / 5 \rceil$, split $D = d_1 + d_2 + d_3 + d_4 + d_5$
+with $d_t = \lfloor (D + 5 - t) / 5 \rfloor \le k$, shift branch~$0$ to
+$a_0 = q + 2 + d_1 + d_2$ and $f(b_0 c_{0, j}) = 2 + d_1 + j$, shift
+branch~$p - 1$ to $a_{p - 1} = (p - 1)q - 1 - d_4 - d_5$ and
+$f(b_{p - 1} c_{p - 1, j}) = (p - 1)q - d_5 + j$, and clamp each intermediate
+$f(a b_i) = \max(\ell_i, \min(h_i, \mu_i))$ ($1 \le i \le p - 2$) with
+$\ell_i = a_0 + i$, $h_i = a_{p - 1} - (p - 1 - i)$, and $\mu_i$ the baseline
+above; then $\defloc(f(a)) = d_3 \le k$, and whenever $f(a b_i)$ lies outside
+$[iq, (i + 1)q + 1]$ the excess is at most $2k$ and splits between $b_i$ and
+$c_{i, j}$ with each $\le k$, while inside $[iq, (i + 1)q + 1]$ one obtains
+$\defloc(f(b_i)) = 0$ and $\defloc(f(c_{i, j})) \le 1 \le k$.
+
+For $p = 2s$ ($s = m + 1$, $m \ge 1$) and $q \ge q_0(m)$, one has
+$pq - 1 - m(p + 2q + 1) = 2q - (2m^2 + 3m + 1) \ge 1$, so Lemma~\ref{lem:span}(2)
+gives $\defwloc(H_{p, q}) \ge m$. Conversely, set $f(a b_i) = si$. If $m \ge 2$,
+enumerate $\{m - q, \ldots, m\} \setminus \{i\}$ (for $i \le m$) or
+$\{m, \ldots, m + q\} \setminus \{i\}$ (for $i \ge m + 1$) as $t_{i, j}$, put
+$f(b_i c_{i, j}) = s t_{i, j}$, and set $f(d c_{i, j}) = s t_{i, j} - (s - i)$
+(for $i \le m$) or $s t_{i, j} + (i - m)$ (for $i \ge m + 1$): all $b_i$ are
+step-$s$ progressions, all $c_{i, j}$ have gap $\le m$, and $f(d)$ is
+$[s(m - q - 1), s(m + q + 1)]$ minus isolated holes spaced by $s + 1 \ge 4$ and
+the seam pair $\{sm - 1, sm\}$ of size $2 \le m$. If $m = 1$ ($p = 4$, $s = 2$,
+$q \ge 4$), pairing the four step-$2$ branch sets $2[-q, 0]$, $2[-q + 1, 1]$,
+$2[1, q + 1]$, $2[1, q + 1]$ with offsets $-1, -2, -2, -1$ (on
+$-j - 1$, $(0, -1, \ldots, -q + 1)$, $(1, 3, \ldots, q + 1)$, and
+$(1, 2, 4, \ldots, q + 1)$) produces
+$f(d) = [-2q - 1, 2q + 1] \setminus \{-1, 2, 5\}$, giving maximum gap~$1$ at
+every vertex.
+
+\emph{Part~\textup{(3)}.} Combine parts~(1) and~(2) with
+Proposition~\ref{prop:equiv}(4) and the triangle triple $(1, 1, 1)$ on $K_3$,
+taking $H_{2(m + 1), q}$ for~(a), $\Delta_{3l + 2, 3l + 2, 3l + 2} \sqcup t K_3$
+for~(b), and $H_{2(m + 1), q_0(m)} \sqcup \Delta_{3l + 2, 3l + 2, 3l + 2}
+\sqcup t K_3$ for~(c); Table~\ref{tab:triples} lists representative triples.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact strict deficiency triples from
+Theorem~\ref{thm:prob62}.}\label{tab:triples}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Graph $G$ & Class & $\defg(G)$ & $\defloc(G)$ & $\defwloc(G)$ \\
+\midrule
+$\Delta_{8, 8, 8}$ & connected & $4$ & $2$ & $1$ \\
+$H_{4, 6}$ & connected bipartite & $6$ & $2$ & $1$ \\
+$H_{6, 8}$ & connected bipartite & $24$ & $5$ & $2$ \\
+$H_{8, 15}$ & connected bipartite & $80$ & $16$ & $3$ \\
+$H_{10, 23}$ & connected bipartite & $172$ & $35$ & $4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Small Witnesses and Linear Bounds for Problems 6.3 and 6.4}\label{sec:prob634}
+
+Observe first a one-step refinement of Lemma~\ref{lem:span}(2): if $f(v)$ has
+weak local deficiency at most $k$, $u_0 \in N(v)$, and $d(v) \ge 2$, then some
+$y \in N(v) \setminus \{u_0\}$ obeys $f(vy) - f(vu_0) \le k + 1$ (either a
+given $y_0 \ne u_0$ works directly, or the interval
+$[f(vu_0) + 1, f(vu_0) + k + 1]$ meets $f(v)$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:prob634}]
+\emph{Part~\textup{(1)}.} The graph $\widehat{K}_{a, b}$ ($a, b \ge 2$) on
+$\{u_0\} \sqcup \{\ell_i\}_{i < a} \sqcup \{r_j\}_{j < b} \sqcup
+\{m_{i, j}\}_{i < a, j < b}$ is connected and bipartite of order
+$1 + a + b + ab$ with $d(u_0) = ab = \Delta$, $d(\ell_i) = b$, $d(r_j) = a$,
+and $d(m_{i, j}) = 3$. If $\defwloc(\widehat{K}_{a, b}) \le k$ via $f$ and
+$m_{i_1, j_1}, m_{i_2, j_2}$ attain $\min f(u_0)$ and $\max f(u_0)$, the
+one-step refinement at $m_{i_1, j_1}$ steps to $\ell_{i_1}$ or $r_{j_1}$ with
+cost $\le k + 1$; routing thence via $m_{i_1, j_2} - r_{j_2} - m_{i_2, j_2}$
+(or $m_{i_2, j_1} - \ell_{i_2} - m_{i_2, j_2}$) yields
+$ab - 1 \le (k + 1)(1 + (b - 1) + 2 + (a - 1) + 2) = (k + 1)(a + b + 3)$,
+contradicting $ab \ge (k + 1)(a + b + 3) + 2$. At $(a, b, k) = (5, 6, 1)$ this
+is $30 = 2 \cdot 14 + 2$ ($|V| = 42$, $\Delta = 30$), and
+$(a, b) = (2k + 3, 2k + 4)$ gives equality $(2k + 3)(2k + 4) =
+(k + 1)(4k + 10) + 2$ for every $k \ge 1$.
+
+\emph{Part~\textup{(2)}.} Let $\mathcal{D}$ be the $\binom{6}{2} = 15$
+two-element subsets (duads) of $\{0, \ldots, 5\}$ and $\mathcal{S}$ the $15$
+partitions of $\{0, \ldots, 5\}$ into three disjoint duads (synthemes). In the
+$3$-regular incidence graph $\mathcal{T}$ on $\mathcal{D} \sqcup \mathcal{S}$
+($d \sim P \iff d \in P$), any $(d, P) \in \mathcal{D} \times \mathcal{S}$ lies
+at distance $1$ or $3$: if $d \notin P$, some $s \in P$ is disjoint from $d$,
+giving $d - Q - s - P$ with $Q = \{d, s, (d \cup s)^c\} \in \mathcal{S}$. Form
+$\mathcal{T}_{28}^+$ by joining $u_0$ to all of $\mathcal{S}$ and to
+$\mathcal{D} \setminus \{\{0, 1\}, \{0, 2\}\}$, so $|V| = 31$,
+$d(u_0) = 28 = \Delta$, and $d(v) \le 4$ for all
+$v \in \mathcal{D} \sqcup \mathcal{S}$. If $\defwloc(\mathcal{T}_{28}^+) \le 1$
+via $f$, every $v \in \mathcal{D} \sqcup \mathcal{S}$ has span at most
+$2(d(v) - 1) \le 6$, so opposite-side edges differ by at most $4 \cdot 6 = 24$.
+For $x_1, x_2 \in N(u_0)$ attaining $\min f(u_0)$ and $\max f(u_0)$,
+$f(u_0 x_2) - f(u_0 x_1) \ge 27$: opposite sides give $27 \le 24$, while same
+sides step from $x_1$ to a neighbor $y \in N_{\mathcal{T}}(x_1)$ (opposite to
+$x_2$) at cost $\le 2$ and then to $x_2$ at cost $\le 24$, giving $27 \le 26$.
+Hence $\defwloc(\mathcal{T}_{28}^+) \ge 2$.
+
+\emph{Part~\textup{(3)}.} The lower bounds follow from
+Theorem~\ref{thm:prob61}(1); the upper bounds use $G_{132k, 0}$ from
+Theorem~\ref{thm:prob61}(2) together with $H = K_3$ ($k = 1$) and
+$H = \Delta_{3k + 2, 3k + 2, 3k + 2}$ ($k \ge 2$, order $9k + 10$, maximum
+degree $9k + 6$) from Theorem~\ref{thm:prob62}(1).
+\end{proof}
+
+\section{Formalization Verification Map}\label{sec:lean}
+
+The formalization in \texttt{Arxiv260915873.lean} establishes all definitions
+and theorems of Sections~\ref{sec:intro}--\ref{sec:prob634} in the namespace
+\texttt{Arxiv260915873} using five Mathlib imports
+(\texttt{Algebra.Field.Defs}, \texttt{Combinatorics.SimpleGraph.Acyclic},
+\texttt{Data.Fin.Tuple.Sort}, \texttt{Data.Int.Interval}, and
+\texttt{FieldTheory.Finite.GaloisField}) and solely the standard axioms
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The list
+below records the main graph definitions and all $24$ exported theorems with
+their exact starting lines in \texttt{Arxiv260915873.lean}:
+{\raggedright
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Core definitions and graph families:}
+\leandecl{IsProperEdgeColoring}{25}, \leandecl{IsIntervalColorable}{40},
+\leandecl{addPendants}{45}, \leandecl{deficiency}{65},
+\leandecl{localDef}{70}, \leandecl{SetWeakLocalDefLe}{75},
+\leandecl{weakLocalDef}{81}, \leandecl{IsCompleteMultipartite}{116},
+\leandecl{generalizedHertzGraph}{179}, \leandecl{balancedTernaryTree}{200},
+\leandecl{projPlaneApexGraph}{218}, \leandecl{malafiejskiGraph}{249},
+\leandecl{hertzGraph}{270}, \leandecl{subdividedBicliqueApex}{308},
+\leandecl{tutteCoxeterPartialApex}{357}.
+\item \emph{Section~\ref{sec:found} (Proposition~\ref{prop:equiv} and
+Theorem~\ref{thm:prob61}(1)):}
+\leandecl{pendant\lu deficiency\lu characterizations}{750},
+\leandecl{deficiency\lu hierarchy\lu and\lu zero\lu iff}{881},
+\leandecl{disjointUnion\lu deficiency\lu triple}{921},
+\leandecl{vizing\lu localDef\lu upper\lu bounds}{1941},
+\leandecl{konig\lu bipartite\lu localDef\lu upper\lu bounds}{1960}.
+\item \emph{Section~\ref{sec:multipartite} (Problem~6.6,
+Theorems~\ref{thm:multipartite}--\ref{thm:loc-families}):}
+\leandecl{weakLocalDef\lu completeMultipartite\lu le\lu one}{2633},
+\leandecl{problem\lu 6\lu 6\lu no\lu completeMultipartite\lu weakLocalDef\lu two}{2692},
+\leandecl{completeMultipartite\lu weakLocalDef\lu dichotomy}{2701},
+\leandecl{completeMultipartite\lu localDef\lu le\lu one\lu families}{2812}.
+\item \emph{Section~\ref{sec:prob61} (Problem~6.1,
+Theorems~\ref{thm:prob61}--\ref{thm:tree}):}
+\leandecl{pinsker\lu bipartite\lu expander\lu apex}{3939},
+\leandecl{problem\lu 6\lu 1\lu max\lu deficiency\lu by\lu maxDegree}{3951},
+\leandecl{problem\lu 6\lu 1\lu max\lu deficiency\lu by\lu order}{4007},
+\leandecl{projectivePlane\lu apex\lu localDef\lu lower\lu bound}{4371},
+\leandecl{projectivePlane\lu apex\lu primePower}{4507},
+\leandecl{generalizedHertz\lu weakLocalDef\lu lower\lu bound}{4661},
+\leandecl{tree\lu leafCount\lu extremal\lu barrier}{4910},
+\leandecl{balancedTernaryTree\lu sharp\lu barrier}{5258}.
+\item \emph{Section~\ref{sec:prob62} (Problem~6.2,
+Theorem~\ref{thm:prob62}):}
+\leandecl{malafiejski\lu exact\lu deficiency\lu triple}{6165},
+\leandecl{hertz\lu exact\lu deficiency\lu and\lu localDef}{6973},
+\leandecl{hertz\lu twoFan\lu exact\lu weakLocalDef}{7676},
+\leandecl{problem\lu 6\lu 2\lu strict\lu triple\lu realizations}{7918}.
+\item \emph{Section~\ref{sec:prob634} (Problems~6.3--6.4,
+Theorem~\ref{thm:prob634}):}
+\leandecl{problem\lu 6\lu 3\lu subdividedBicliqueApex}{8035},
+\leandecl{problem\lu 6\lu 3\lu tutteCoxeterPartialApex}{8346},
+\leandecl{problem\lu 6\lu 4\lu linear\lu extremal\lu bounds}{8579}.
+\end{itemize}\par}
+
+\begin{thebibliography}{13}
+
+\bibitem{AK94}
+A.~S. Asratian and R.~R. Kamalian, \emph{Investigation on interval
+  edge-colorings of graphs}, J.~Combin. Theory Ser.~B \textbf{62} (1994),
+  no.~1, 34--43. \url{https://doi.org/10.1006/jctb.1994.1053}
+
+\bibitem{BODB16}
+M.~Borowiecka-Olszewska and E.~Drgas-Burchardt, \emph{The deficiency of all
+  generalized Hertz graphs and minimal consecutively non-colourable graphs in
+  this class}, Discrete Math. \textbf{339} (2016), no.~7, 1892--1908.
+  \url{https://doi.org/10.1016/j.disc.2015.12.028}
+
+\bibitem{BHD09}
+M.~Bouchard, A.~Hertz, and G.~Desaulniers, \emph{Lower bounds and a tabu search
+  algorithm for the minimum deficiency problem}, J.~Comb. Optim. \textbf{17}
+  (2009), no.~2, 168--191. \url{https://doi.org/10.1007/s10878-007-9106-0}
+
+\bibitem{CMPP25}
+C.~J. Casselgren, M.~Ma{\l}afiejski, K.~Pastuszak, and P.~A. Petrosyan,
+  \emph{Near-interval edge colorings of graphs}, Discrete Appl. Math.
+  \textbf{372} (2025), 23--36. \url{https://doi.org/10.1016/j.dam.2025.03.011}
+
+\bibitem{CP26}
+C.~J. Casselgren and P.~A. Petrosyan, \emph{Local measures of interval
+  edge-uncolorability}, preprint (2026), arXiv:2609.15873.
+  \url{https://arxiv.org/abs/2609.15873}
+
+\bibitem{GKM99}
+K.~Giaro, M.~Kubale, and M.~Ma{\l}afiejski, \emph{On the deficiency of
+  bipartite graphs}, Discrete Appl. Math. \textbf{94} (1999), no.~1--3,
+  193--203. \url{https://doi.org/10.1016/S0166-218X(99)00021-9}
+
+\bibitem{GKM01}
+K.~Giaro, M.~Kubale, and M.~Ma{\l}afiejski, \emph{Consecutive colorings of the
+  edges of general graphs}, Discrete Math. \textbf{236} (2001), no.~1--3,
+  131--143. \url{https://doi.org/10.1016/S0012-365X(00)00437-4}
+
+\bibitem{HR92}
+D.~G. Hoffman and C.~A. Rodger, \emph{The chromatic index of complete
+  multipartite graphs}, J.~Graph Theory \textbf{16} (1992), no.~2, 159--163.
+  \url{https://doi.org/10.1002/jgt.3190160207}
+
+\bibitem{Kon16}
+D.~K\"onig, \emph{\"Uber Graphen und ihre Anwendung auf Determinantentheorie
+  und Mengenlehre}, Math. Ann. \textbf{77} (1916), no.~4, 453--465.
+  \url{https://doi.org/10.1007/BF01456961}
+
+\bibitem{PK14}
+P.~A. Petrosyan and H.~H. Khachatrian, \emph{Interval non-edge-colorable
+  bipartite graphs and multigraphs}, J.~Graph Theory \textbf{76} (2014), no.~3,
+  200--216. \url{https://doi.org/10.1002/jgt.21759}
+
+\bibitem{Pin73}
+M.~S. Pinsker, \emph{On the complexity of a concentrator}, Proc. 7th
+  International Teletraffic Congress, Stockholm, 1973, 318/1--318/4.
+
+\bibitem{Tut47}
+W.~T. Tutte, \emph{A family of cubical graphs}, Math. Proc. Cambridge Philos.
+  Soc. \textbf{43} (1947), no.~4, 459--474.
+  \url{https://doi.org/10.1017/S0305004100023720}
+
+\bibitem{Viz64}
+V.~G. Vizing, \emph{On an estimate of the chromatic class of a $p$-graph},
+  Diskret. Analiz \textbf{3} (1964), 25--30.
+
+\end{thebibliography}
+
+\end{document}
